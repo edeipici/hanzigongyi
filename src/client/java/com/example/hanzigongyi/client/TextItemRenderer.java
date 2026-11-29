@@ -1,6 +1,6 @@
 package com.example.hanzigongyi.client;
 
-import com.example.hanzigongyi.HexUnicodeItem;
+import com.example.hanzigongyi.item.HexUnicodeItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;

@@ -1,4 +1,4 @@
-package com.example.hanzigongyi;
+package com.example.hanzigongyi.item;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;

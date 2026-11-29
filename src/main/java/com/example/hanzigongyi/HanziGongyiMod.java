@@ -1,10 +1,8 @@
 package com.example.hanzigongyi;
 
-import com.example.hanzigongyi.network.HanziRequestPayload;
-import com.example.hanzigongyi.network.HanziResponsePayload;
+import com.example.hanzigongyi.item.ModItems;
 import com.example.hanzigongyi.server.ServerSyncHandler;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 public class HanziGongyiMod implements ModInitializer {
 
@@ -23,7 +21,8 @@ public class HanziGongyiMod implements ModInitializer {
 //				HanziResponsePayload.TYPE, HanziResponsePayload.CODEC
 //		);
 
+		ModMappings.initialize();
 		ModItems.initialize();
-		ServerSyncHandler.register();
+//		ServerSyncHandler.register();
 	}
 }

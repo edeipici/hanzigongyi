@@ -1,24 +1,14 @@
 package com.example.hanzigongyi.client;
 
-import com.example.hanzigongyi.network.HanziRequestPayload;
-import com.example.hanzigongyi.network.HanziResponsePayload;
 import com.example.hanzigongyi.HanziGongyiMod;
-import com.example.hanzigongyi.HexUnicodeItem;
+import com.example.hanzigongyi.item.HexUnicodeItem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class HanziGongyiModClient implements ClientModInitializer {
 
