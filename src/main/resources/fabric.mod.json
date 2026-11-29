@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "hanzi_gongyi",
+  "version": "${version}",
+  "name": "汉字工艺",
+  "description": "你已经很久没写过一个完整的汉字了。",
+  "authors": [
+    "edeipici"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/datapack/chinese-characters",
+    "issues": "https://space.bilibili.com/3493295143520788"
+  },
+  "license": "MIT",
+  "icon": "assets/hanzi_gongyi/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.hanzigongyi.HanziGongyiMod"
+    ],
+    "client": [
+      "com.example.hanzigongyi.client.HanziGongyiModClient"
+    ]
+  },
+  "mixins": [
+    "hanzigongyi.mixins.json"
+  ],
+  "depends": {
+    "fabric-api": "*",
+    "minecraft": "~1.21"
+  }
+}

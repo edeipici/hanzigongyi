@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.example.hanzigongyi.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractContainerMenuMixin",
+    "RecipeManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
