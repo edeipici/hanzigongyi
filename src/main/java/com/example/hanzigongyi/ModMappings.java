@@ -36,8 +36,27 @@ public final class ModMappings {
 	}
 
 	private static void loadIdsDatabase() {
-		// 现在 ids_database.json 是核心数据源，缺失即视为错误
-		IDS_DATABASE = readJson("/ids_database.json");
+		JsonObject raw = readJson("/ids_database.json");
+		IDS_DATABASE = new JsonObject();
+		raw.entrySet().forEach(entry -> {
+			// 在加载阶段剔除 ASCII 与 IDC，只保留纯部件码点
+			String cleaned = entry.getValue().getAsString().codePoints()
+					.filter(cp -> !isAscii(cp))
+					.filter(cp -> !isIdc(cp))
+					.collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+					.toString();
+			IDS_DATABASE.addProperty(entry.getKey(), cleaned);
+		});
+	}
+
+	/** ASCII 字符：U+0000..U+007F。 */
+	private static boolean isAscii(int cp) {
+		return cp >= 0x0000 && cp <= 0x007F;
+	}
+
+	/** IDC（Ideographic Description Characters）：U+2FF0..U+2FFF，以及扩展 U+31EF。 */
+	private static boolean isIdc(int cp) {
+		return (cp >= 0x2FF0 && cp <= 0x2FFF) || cp == 0x31EF;
 	}
 
 	private static void loadItems() {

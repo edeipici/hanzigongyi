@@ -59,8 +59,7 @@ public abstract class AbstractContainerMenuMixin {
                 return;
             }
             int[] codePoints = hanziString.codePoints()
-                    .filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
-                    .distinct()
+//                    .filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
                     .toArray();
             if (codePoints.length == 0) {
                 return;
@@ -107,27 +106,10 @@ public abstract class AbstractContainerMenuMixin {
     // 辅助方法
     // ---------------------------------------------------------------------
 
-    /** 从 IDS 描述中提取汉字部件码点：过滤 ASCII、IDC，再限定 Unicode HAN 脚本，最后去重。 */
+    /** 从预处理过的 IDS 描述中提取部件码点 */
     @Unique
     private static int[] hanzi$extractHanziFromIds(String ids) {
-        return ids.codePoints()
-                .filter(cp -> !hanzi$isAscii(cp))
-                .filter(cp -> !hanzi$isIdc(cp))
-//                .filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
-                .distinct()
-                .toArray();
-    }
-
-    /** ASCII 字符：U+0000..U+007F。 */
-    @Unique
-    private static boolean hanzi$isAscii(int cp) {
-        return cp >= 0x0000 && cp <= 0x007F;
-    }
-
-    /** IDC（Ideographic Description Characters）：U+2FF0..U+2FFF，以及扩展 U+31EF。 */
-    @Unique
-    private static boolean hanzi$isIdc(int cp) {
-        return (cp >= 0x2FF0 && cp <= 0x2FFF) || cp == 0x31EF;
+        return ids.codePoints().toArray();
     }
 
     /** 计算本次拆解次数：PICKUP 固定 1；QUICK_MOVE 取输入槽堆叠数最小值。 */

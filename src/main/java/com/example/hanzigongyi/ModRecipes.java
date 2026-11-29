@@ -17,6 +17,7 @@ import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,7 @@ public final class ModRecipes {
 	public static List<RecipeHolder<?>> generateAll() {
 		List<RecipeHolder<?>> result = new ArrayList<>();
 		result.addAll(generateCraftingRecipes());
+		result.addAll(generateIdsCraftingRecipes());
 		result.addAll(generateDisassembleRecipes());
 		return result;
 	}
@@ -52,7 +54,6 @@ public final class ModRecipes {
 
 			int[] codePoints = hanziString.codePoints()
 					.filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
-					.distinct()
 					.toArray();
 
 			// 单字无法通过"多个汉字合成原版物品"表达；>9 超出无序配方槽位
@@ -113,7 +114,98 @@ public final class ModRecipes {
 		return recipes;
 	}
 
-	// ===== 拆解配方：原版物品或汉字物品 → 带 hanzi_source 标记的知识之书 =====
+	// ===== IDS 合成配方：IDS 组件汉字物品 → 原汉字物品 =====
+	private static List<RecipeHolder<?>> generateIdsCraftingRecipes() {
+		List<RecipeHolder<?>> recipes = new ArrayList<>();
+
+		// 直接使用去重升序的 HANZI_CODEPOINTS 作为原（目标）汉字物品来源
+		for (int targetCp : ModMappings.getHanziCodepoints()) {
+			String hanziKey = new String(Character.toChars(targetCp));
+
+			// IDS_DATABASE 中不存在该单字条目则跳过（多码点 key 不会被命中，等价于过滤掉）
+			if (!ModMappings.IDS_DATABASE.has(hanziKey)) {
+				continue;
+			}
+
+			String componentString;
+			try {
+				componentString = ModMappings.IDS_DATABASE.get(hanziKey).getAsString();
+			} catch (Exception e) {
+				continue;   // 值不是字符串，直接跳过
+			}
+			if (componentString == null || componentString.isEmpty()) {
+				continue;   // 原 IDS 全为 IDC / ASCII，清理后为空
+			}
+
+			// 注意：不做 distinct，否则 "火火火" → "焱" 会退化
+			int[] componentCps = componentString.codePoints()
+//					.filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
+					.toArray();
+
+			// 过滤长度为 1 的 IDS（以及超出合成格的）
+			if (componentCps.length <= 1 || componentCps.length > 9) {
+				continue;
+			}
+
+			// 过滤掉与目标相同的组件，防自循环；过滤后仍需 2..9 个有效组件
+			int[] effective = Arrays.stream(componentCps)
+					.filter(cp -> cp != targetCp)
+					.toArray();
+			if (effective.length <= 1 || effective.length > 9) {
+				continue;
+			}
+
+			// 目标汉字物品
+			ResourceLocation resultHanziId = ResourceLocation.fromNamespaceAndPath(
+					HanziGongyiMod.MOD_ID, Integer.toHexString(targetCp)
+			);
+			Item resultItem = BuiltInRegistries.ITEM.get(resultHanziId);
+			if (resultItem == Items.AIR) {
+				continue;   // 目标汉字未注册为物品（理论上不会，ModItems 按同一集合注册）
+			}
+			ItemStack resultStack = new ItemStack(resultItem);
+			if (resultStack.isEmpty()) {
+				continue;
+			}
+
+			// 组件 → 汉字物品 Ingredient
+			NonNullList<Ingredient> ingredients = NonNullList.create();
+			boolean allResolved = true;
+			for (int cp : effective) {
+				ResourceLocation componentId = ResourceLocation.fromNamespaceAndPath(
+						HanziGongyiMod.MOD_ID, Integer.toHexString(cp)
+				);
+				Item componentItem = BuiltInRegistries.ITEM.get(componentId);
+				if (componentItem == Items.AIR) {
+					// 任一组件缺失即整体跳过，避免产出不可完成的配方
+					allResolved = false;
+					break;
+				}
+				ingredients.add(Ingredient.of(componentItem));
+			}
+			if (!allResolved) {
+				continue;
+			}
+
+			ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+					HanziGongyiMod.MOD_ID,
+					"ids_craft_" + Integer.toHexString(targetCp)
+			);
+
+			ShapelessRecipe recipe = new ShapelessRecipe(
+					"hanzi_gongyi_ids",
+					CraftingBookCategory.MISC,
+					resultStack,
+					ingredients
+			);
+
+			recipes.add(new RecipeHolder<>(recipeId, recipe));
+		}
+
+		return recipes;
+	}
+
+	// ===== 拆解配方：原版物品或汉字物品 → 带标记的知识之书 =====
 	private static List<RecipeHolder<?>> generateDisassembleRecipes() {
 		List<RecipeHolder<?>> recipes = new ArrayList<>();
 
@@ -122,8 +214,7 @@ public final class ModRecipes {
 			String hanziString = entry.getValue();
 
 			int[] codePoints = hanziString.codePoints()
-					.filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
-					.distinct()
+//					.filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
 					.toArray();
 			if (codePoints.length == 0) {
 				continue;
@@ -166,6 +257,29 @@ public final class ModRecipes {
 		// 遍历所有已注册的汉字物品（ModMappings 中已去重、升序）
 		for (int cp : ModMappings.getHanziCodepoints()) {
 			String hex = Integer.toHexString(cp);
+
+			// 过滤 IDS 长度为 1（或缺失）的汉字：
+			// 这类独体字没有可拆解的部件，合成侧也已跳过（无法反向合成），拆解配方无意义
+			String hanziKey = new String(Character.toChars(cp));
+			if (!ModMappings.IDS_DATABASE.has(hanziKey)) {
+				continue;
+			}
+			String componentString;
+			try {
+				componentString = ModMappings.IDS_DATABASE.get(hanziKey).getAsString();
+			} catch (Exception e) {
+				continue;   // 值不是字符串，直接跳过
+			}
+			if (componentString == null || componentString.isEmpty()) {
+				continue;   // 原 IDS 全为 IDC / ASCII，清理后为空
+			}
+			int componentCount = (int) componentString.codePoints()
+//					.filter(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN)
+					.count();
+			if (componentCount <= 1) {
+				continue;   // IDS 长度为 1，拆解无意义
+			}
+
 			ResourceLocation hanziId = ResourceLocation.fromNamespaceAndPath(
 					HanziGongyiMod.MOD_ID, hex
 			);
