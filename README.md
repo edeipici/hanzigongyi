@@ -58,7 +58,7 @@
 ## 📥 下载与安装
 
 ### 数据包版
-1. 下载数据包 `.zip` 文件
+1. 下载数据包文件（`.zip`）
 2. 复制一份
 3. 分别放入 `resourcepacks` 和 `saves/[世界]/datapacks` 文件夹
 4. 启用资源包
@@ -73,11 +73,10 @@
 </details>
 
 ### Fabric 版
-1. 安装对应 Minecraft 版本的 Fabric Loader。
-2. 下载模组文件（`.jar`）。
-3. 将文件放入 `mods` 文件夹。
-    - **用于 Fabric 服务端**：只需服务端安装，原版客户端玩家无需安装。
-    - **用于单人游戏**：需在 Fabric 客户端中安装。
+1. 安装对应 Minecraft 版本的 Fabric Loader 和 Fabric API
+2. 下载模组文件（`.jar`）
+3. 将文件放入 `mods` 文件夹
+    - **用于 Fabric 服务端**：客户端玩家也需安装
 4. 重启游戏或服务器。
 
 <details>
@@ -155,7 +154,7 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 ## 📥 Download & Installation
 
 ### Data Pack Version
-1. Download the data pack `.zip` file
+1. Download the data pack file (`.zip`)
 2. Make a copy
 3. Place them respectively into the `resourcepacks` and `saves/[world]/datapacks` folders
 4. Enable the resource pack
@@ -170,12 +169,11 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 </details>
 
 ### Fabric Version
-1. Install Fabric Loader for the corresponding Minecraft version.
-2. Download the mod file (`.jar`).
-3. Place the file into the `mods` folder.
-   - **For a Fabric server**: only the server needs it installed; vanilla client players do not need to install anything.
-   - **For singleplayer**: it must be installed on the Fabric client.
-4. Restart the game or server.
+1. Install Fabric Loader & Fabric API for the corresponding Minecraft version
+2. Download the mod file (`.jar`)
+3. Place the file into the `mods` folder
+   - **For a Fabric server**: client players also need to install it
+4. Restart the game or server
 
 <details>
 <summary>Recommended Mods</summary>
