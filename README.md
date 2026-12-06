@@ -14,7 +14,21 @@
 
 **物品 ⇄ 汉字 ⇄ 部首**
 
-你可以把一件成品拆开，让它退成组成它名字的那个**汉字**；也可以把一个汉字继续拆碎，拆到只剩**部首**甚至笔画。反过来，部首可以拼回汉字，汉字可以拼回物品。比如，“一”与“｜”可以拼出“十”“⺊”“丄”，“⺊”与“口”拼出“占”，“钅”与“占”拼出“钻”，而“钻”再与“石”“镐”合在一起，才是你熟悉的钻石镐。你不再“解锁配方”，而是**把一个字重新写出来**。
+你可以把一件成品拆开，让它退成组成它名字的那个**汉字**；也可以把一个汉字继续拆碎，拆到只剩**部首**甚至笔画。反过来，部首可以拼回汉字，汉字可以拼回物品。比如：
+
+<details>
+<summary>“铁砧变钻石”</summary>
+
+> 铁砧 → 铁 + 砧  
+> 铁 → 钅 + 失  
+> 砧 → 石 + 占  
+
+> 钅 + 占 → 钻  
+> 钻 + 石 → 钻石！
+
+</details>
+
+你不再“解锁配方”，而是**把一个字重新写出来**。
 
 而所有这些操作，**全部在原版物品栏、工作台和合成器内完成**。没有额外的机器，没有独立的 GUI，没有需要翻攻略才能按出来的隐藏按钮。你打开的就是那个你用了十年的工作台。只是这一次，它问你的是：这个字，你还写得出来吗？
 
@@ -80,6 +94,7 @@
 > 祝你早日击败末影龙。如果你还记得“龙”字怎么写的话。
 
 ---
+
 ## **Chinese Character Craft · The Aphasic's Crafting Challenge**
 
 > "It has been a long time since you last wrote a complete Chinese character."
@@ -96,7 +111,21 @@ Every tool, every weapon, every key item is no longer crafted via a "recipe", bu
 
 **Item ⇄ Chinese Character ⇄ Radical**
 
-You can break a finished product apart, reducing it back to the **Chinese character** that forms its name; you can also break a character further down, until only **radicals** or even strokes remain. Conversely, radicals can be assembled back into characters, and characters back into items. For example, "一" and "丨" can combine into "十", "⺊", or "丄"; "⺊" and "口" combine into "占"; "钅" and "占" combine into "钻"; and only when "钻" is combined with "石" and "镐" do you get the familiar diamond pickaxe. You no longer "unlock recipes" — you **rewrite a character**.
+You can break a finished product apart, reducing it back to the **Chinese character** that forms its name; you can also break a character further down, until only **radicals** or even strokes remain. Conversely, radicals can be assembled back into characters, and characters back into items. For example:
+
+<details>
+<summary>"Anvil into Diamonds"</summary>
+
+> 铁砧 (Anvil) → 铁 + 砧  
+> 铁 → 钅 + 失  
+> 砧 → 石 + 占  
+
+> 钅 + 占 → 钻  
+> 钻 + 石 → 钻石 (Diamonds!)
+
+</details>
+
+You no longer "unlock recipes" — you **rewrite a character**.
 
 And all of these operations are **completed entirely within the vanilla inventory, crafting table, and crafter**. No extra machines, no separate GUI, no hidden buttons you need a guide to find. What you open is the same crafting table you have used for ten years. Only this time, it asks you: can you still write this character?
 
@@ -136,7 +165,7 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 <summary>Recommended Mods</summary>
 
 [**Jade 🔍**](https://modrinth.com/mod/jade) - Displays the Chinese names of items  
-[**Over-Enchantment Anvil**](https://modrinth.com/mod/over-enchantment-anvil) - Makes high-level enchanted books from crafting truly useful
+[**Over-Enchantment Anvil**](https://modrinth.com/mod/over-enchantment-anvil) - Makes crafted high-level enchanted books actually useful
 
 </details>
 
@@ -153,7 +182,7 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 
 [**Jade 🔍**](https://modrinth.com/mod/jade) - Displays the Chinese names of items  
 [**Just Enough Items (JEI)**](https://modrinth.com/mod/jei) - Look up Chinese character recipes  
-[**Polymorph**](https://modrinth.com/mod/polymorph) - Distinguishes homomorphic Chinese characters such as "古" and "叶", as well as different music discs
+[**Polymorph**](https://modrinth.com/mod/polymorph) - Distinguishes isomorphic characters like "古" and "叶", as well as different music discs
 
 </details>
 
