@@ -22,13 +22,13 @@ public class TextItemRenderer implements BuiltinItemRendererRegistry.DynamicItem
 		Font font = minecraft.font;
 
 		float textWidth = font.width(text);
-		float x = textWidth / 2.0f;
+		float x = -textWidth / 2.0f;
 		float y = -font.lineHeight / 2.0f;
 
 
 		// 正面
 		poseStack.pushPose();
-		poseStack.translate(1, 0.5, 0.5);
+		poseStack.translate(0.46875, 0.5, 0.5);
 		poseStack.scale(-0.0625f, -0.0625f, 0.0625f);
 		poseStack.pushPose();
 		poseStack.translate(0.375, 0.375, 0.125);
@@ -47,7 +47,7 @@ public class TextItemRenderer implements BuiltinItemRendererRegistry.DynamicItem
 
 		// 背面
 		poseStack.pushPose();
-		poseStack.translate(0, 0.5, 0.5);
+		poseStack.translate(0.53125, 0.5, 0.5);
 		poseStack.mulPose(Axis.YP.rotationDegrees(180));
 		poseStack.scale(-0.0625f, -0.0625f, 0.0625f);
 		poseStack.pushPose();

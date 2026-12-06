@@ -23,23 +23,21 @@ public class HanziGongyiModClient implements ClientModInitializer {
 		}
 
 		// 2. 动态生成物品模型
-		ModelLoadingPlugin.register(context -> {
-			context.resolveModel().register(resolverCtx -> {
-				ResourceLocation id = resolverCtx.id();
-				if (!id.getNamespace().equals(HanziGongyiMod.MOD_ID)) return null;
+		ModelLoadingPlugin.register(context -> context.resolveModel().register(resolverCtx -> {
+            ResourceLocation id = resolverCtx.id();
+            if (!id.getNamespace().equals(HanziGongyiMod.MOD_ID)) return null;
 
-				String path = id.getPath();
-				if (!path.startsWith("item/")) return null;
+            String path = id.getPath();
+            if (!path.startsWith("item/")) return null;
 
-				ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath(
-						id.getNamespace(), path.substring("item/".length()));
-				Item item = BuiltInRegistries.ITEM.get(itemId);
+            ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath(
+                    id.getNamespace(), path.substring("item/".length()));
+            Item item = BuiltInRegistries.ITEM.get(itemId);
 
-				if (item instanceof HexUnicodeItem) {
-					return BlockModel.fromString("{\"parent\":\"builtin/entity\"}");
-				}
-				return null;
-			});
-		});
+            if (item instanceof HexUnicodeItem) {
+                return BlockModel.fromString("{\"parent\":\"builtin/entity\"}");
+            }
+            return null;
+        }));
 	}
 }
