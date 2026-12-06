@@ -1,7 +1,6 @@
 package com.example.hanzigongyi;
 
 import com.example.hanzigongyi.item.ModItems;
-import com.example.hanzigongyi.server.ServerSyncHandler;
 import net.fabricmc.api.ModInitializer;
 
 public class HanziGongyiMod implements ModInitializer {
@@ -10,19 +9,7 @@ public class HanziGongyiMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-
-//		// S2C：服务端 → 客户端
-//		PayloadTypeRegistry.playS2C().register(
-//				HanziRequestPayload.TYPE, HanziRequestPayload.CODEC
-//		);
-//
-//		// C2S：客户端 → 服务端
-//		PayloadTypeRegistry.playC2S().register(
-//				HanziResponsePayload.TYPE, HanziResponsePayload.CODEC
-//		);
-
 		ModMappings.initialize();
 		ModItems.initialize();
-//		ServerSyncHandler.register();
 	}
 }
