@@ -1,7 +1,3 @@
-> #### 自 v1.1 起：  
-> 建议加载[**这个**](https://modrinth.com/mod/over-enchantment-anvil)模组  
-> 你会爱上它的
-
 ## **汉字工艺 · 失语者的合成挑战**
 
 > “你已经很久没写过一个完整的汉字了。”
@@ -18,7 +14,21 @@
 
 **物品 ⇄ 汉字 ⇄ 部首**
 
-你可以把一件成品拆开，让它退成组成它名字的那个**汉字**；也可以把一个汉字继续拆碎，拆到只剩**部首**甚至笔画。反过来，部首可以拼回汉字，汉字可以拼回物品。比如，“一”与“｜”可以拼出“十”“⺊”“丄”，“⺊”与“口”拼出“占”，“钅”与“占”拼出“钻”，而“钻”再与“石”“镐”合在一起，才是你熟悉的钻石镐。你不再“解锁配方”，而是**把一个字重新写出来**。
+你可以把一件成品拆开，让它退成组成它名字的那个**汉字**；也可以把一个汉字继续拆碎，拆到只剩**部首**甚至笔画。反过来，部首可以拼回汉字，汉字可以拼回物品。比如：
+
+<details>
+<summary>“铁砧变钻石”</summary>
+
+> 铁砧 → 铁 + 砧  
+> 铁 → 钅 + 失  
+> 砧 → 石 + 占  
+
+> 钅 + 占 → 钻  
+> 钻 + 石 → 钻石！
+
+</details>
+
+你不再“解锁配方”，而是**把一个字重新写出来**。
 
 而所有这些操作，**全部在原版物品栏、工作台和合成器内完成**。没有额外的机器，没有独立的 GUI，没有需要翻攻略才能按出来的隐藏按钮。你打开的就是那个你用了十年的工作台。只是这一次，它问你的是：这个字，你还写得出来吗？
 
@@ -33,7 +43,7 @@
 
 ---
 
-## ⚔️ 硬核警告（这不是装饰）
+## ⚔️ 硬核警告（数据包版）
 
 你被禁止前往下界。传送门点燃后会立即损坏。烈焰人、酿造台、末影之眼？——自己想办法。
 
@@ -45,11 +55,6 @@
 
 ---
 
-> “我不是要让你玩不下去。  
-> 我只是想让你——在搓钻石剑之前，先搓出一个‘剑’字。”
-
----
-
 ## 📥 下载与安装
 
 ### 数据包版
@@ -58,7 +63,14 @@
 3. 分别放入 `resourcepacks` 和 `saves/[世界]/datapacks` 文件夹
 4. 启用资源包
 5. 重新进入世界或执行 `/reload`
-6. 打开工作台——然后开始绝望
+
+<details>
+<summary>推荐的模组</summary>
+
+[**Jade 🔍**](https://modrinth.com/mod/jade) - 显示物品的中文名称  
+[**Over-Enchantment Anvil**](https://modrinth.com/mod/over-enchantment-anvil) - 让合成的高等级附魔书真正有用
+
+</details>
 
 ### Fabric 版
 1. 安装对应 Minecraft 版本的 Fabric Loader。
@@ -67,16 +79,21 @@
     - **用于 Fabric 服务端**：只需服务端安装，原版客户端玩家无需安装。
     - **用于单人游戏**：需在 Fabric 客户端中安装。
 4. 重启游戏或服务器。
-5. 模组仍处于开发阶段，谨慎使用。
+
+<details>
+<summary>推荐的模组</summary>
+
+[**Jade 🔍**](https://modrinth.com/mod/jade) - 显示物品的中文名称  
+[**Just Enough Items (JEI)**](https://modrinth.com/mod/jei) - 查询汉字配方  
+[**Polymorph**](https://modrinth.com/mod/polymorph) - 区分“古”“叶”等同构汉字以及不同的音乐唱片
+
+</details>
 
 ---
 
 > 祝你早日击败末影龙。如果你还记得“龙”字怎么写的话。
 
 ---
-> #### Since v1.1:
-> It is recommended to load [**this**](https://modrinth.com/mod/over-enchantment-anvil) mod.  
-> You will love it.
 
 ## **Chinese Character Craft · The Aphasic's Crafting Challenge**
 
@@ -94,7 +111,21 @@ Every tool, every weapon, every key item is no longer crafted via a "recipe", bu
 
 **Item ⇄ Chinese Character ⇄ Radical**
 
-You can break a finished product apart, reducing it back to the **Chinese character** that forms its name; you can also break a character further down, until only **radicals** or even strokes remain. Conversely, radicals can be assembled back into characters, and characters back into items. For example, "一" and "丨" can combine into "十", "⺊", or "丄"; "⺊" and "口" combine into "占"; "钅" and "占" combine into "钻"; and only when "钻" is combined with "石" and "镐" do you get the familiar diamond pickaxe. You no longer "unlock recipes" — you **rewrite a character**.
+You can break a finished product apart, reducing it back to the **Chinese character** that forms its name; you can also break a character further down, until only **radicals** or even strokes remain. Conversely, radicals can be assembled back into characters, and characters back into items. For example:
+
+<details>
+<summary>"Anvil into Diamonds"</summary>
+
+> 铁砧 (Anvil) → 铁 + 砧  
+> 铁 → 钅 + 失  
+> 砧 → 石 + 占  
+
+> 钅 + 占 → 钻  
+> 钻 + 石 → 钻石 (Diamonds!)
+
+</details>
+
+You no longer "unlock recipes" — you **rewrite a character**.
 
 And all of these operations are **completed entirely within the vanilla inventory, crafting table, and crafter**. No extra machines, no separate GUI, no hidden buttons you need a guide to find. What you open is the same crafting table you have used for ten years. Only this time, it asks you: can you still write this character?
 
@@ -109,7 +140,7 @@ And all of these operations are **completed entirely within the vanilla inventor
 
 ---
 
-## ⚔️ Hardcore Warning (This Is Not Decoration)
+## ⚔️ Hardcore Warning (Data Pack Version)
 
 You are forbidden from going to the Nether. The portal will break immediately after being lit. Blazes, brewing stands, eyes of ender? — Figure it out yourself.
 
@@ -121,11 +152,6 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 
 ---
 
-> "I am not trying to make the game unplayable for you.  
-> I just want you to — before crafting a diamond sword — first craft the character '剑'."
-
----
-
 ## 📥 Download & Installation
 
 ### Data Pack Version
@@ -134,16 +160,31 @@ You still need to defeat the Ender Dragon and complete the game. Only this time,
 3. Place them respectively into the `resourcepacks` and `saves/[world]/datapacks` folders
 4. Enable the resource pack
 5. Re-enter the world or run `/reload`
-6. Open the crafting table — and begin to despair
+
+<details>
+<summary>Recommended Mods</summary>
+
+[**Jade 🔍**](https://modrinth.com/mod/jade) - Displays the Chinese names of items  
+[**Over-Enchantment Anvil**](https://modrinth.com/mod/over-enchantment-anvil) - Makes crafted high-level enchanted books actually useful
+
+</details>
 
 ### Fabric Version
 1. Install Fabric Loader for the corresponding Minecraft version.
 2. Download the mod file (`.jar`).
 3. Place the file into the `mods` folder.
-    - **For a Fabric server**: only the server needs it installed; vanilla client players do not need to install anything.
-    - **For singleplayer**: it must be installed on the Fabric client.
+   - **For a Fabric server**: only the server needs it installed; vanilla client players do not need to install anything.
+   - **For singleplayer**: it must be installed on the Fabric client.
 4. Restart the game or server.
-5. The mod is still in development. Use with caution.
+
+<details>
+<summary>Recommended Mods</summary>
+
+[**Jade 🔍**](https://modrinth.com/mod/jade) - Displays the Chinese names of items  
+[**Just Enough Items (JEI)**](https://modrinth.com/mod/jei) - Look up Chinese character recipes  
+[**Polymorph**](https://modrinth.com/mod/polymorph) - Distinguishes isomorphic characters like "古" and "叶", as well as different music discs
+
+</details>
 
 ---
 
