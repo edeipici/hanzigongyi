@@ -2,7 +2,7 @@ package com.example.hanzigongyi.item;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +21,7 @@ public class HexUnicodeItem extends Item {
 
 	/** 从注册 ID 反向解析字符；不依赖 Language，服务端/客户端结果一致。 */
 	public static String resolveCharacter(Item item) {
-		ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+		Identifier id = BuiltInRegistries.ITEM.getKey(item);
 		return hexToUnicode(id.getPath());
 	}
 

@@ -5,7 +5,7 @@ import net.fabricmc.api.ModInitializer;
 
 public class HanziGongyiMod implements ModInitializer {
 
-	public static final String MOD_ID = "hanzi_gongyi";
+	public static final String MOD_ID = "hanzigongyi";
 
 	@Override
 	public void onInitialize() {

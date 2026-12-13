@@ -12,7 +12,7 @@
     "issues": "https://space.bilibili.com/3493295143520788"
   },
   "license": "MIT",
-  "icon": "assets/hanzi_gongyi/icon.png",
+  "icon": "assets/hanzigongyi/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -23,10 +23,11 @@
     ]
   },
   "mixins": [
-    "hanzigongyi.mixins.json"
+    "hanzigongyi.mixins.json",
+    "hanzigongyi.client.mixins.json"
   ],
   "depends": {
     "fabric-api": "*",
-    "minecraft": "~1.21"
+    "minecraft": "~26.1"
   }
 }

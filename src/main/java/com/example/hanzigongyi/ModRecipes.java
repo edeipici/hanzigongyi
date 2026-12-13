@@ -1,19 +1,20 @@
 package com.example.hanzigongyi;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 
@@ -32,11 +33,11 @@ public final class ModRecipes {
 	private ModRecipes() {
 	}
 
-	/**
-	 * 生成全部待注入配方（合成 + 拆解）。
-	 * 每次 reload 时被调用一次，因此不做缓存，保证与当前注册表状态一致。
-	 */
-	public static List<RecipeHolder<?>> generateAll() {
+	public static List<RecipeHolder<?>> generateAll(HolderLookup.Provider registryLookup) {
+		// 手动绑定数据组件，避免 "Components not bound yet"
+		BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registryLookup)
+				.forEach(pending -> pending.apply());
+
 		List<RecipeHolder<?>> result = new ArrayList<>();
 		result.addAll(generateCraftingRecipes());
 		result.addAll(generateIdsCraftingRecipes());
@@ -61,12 +62,12 @@ public final class ModRecipes {
 				continue;
 			}
 
-			ResourceLocation outputId = ResourceLocation.tryParse(vanillaId);
+			Identifier outputId = Identifier.tryParse(vanillaId);
 			if (outputId == null) {
 				continue;
 			}
 
-			Item outputItem = BuiltInRegistries.ITEM.get(outputId);
+			Item outputItem = BuiltInRegistries.ITEM.getValue(outputId);
 			if (outputItem == Items.AIR) {
 				continue;
 			}
@@ -80,12 +81,12 @@ public final class ModRecipes {
 			boolean allResolved = true;
 			for (int cp : codePoints) {
 				String hex = Integer.toHexString(cp);
-				ResourceLocation hanziId = ResourceLocation.fromNamespaceAndPath(
+				Identifier hanziId = Identifier.fromNamespaceAndPath(
 						HanziGongyiMod.MOD_ID, hex
 				);
-				Item hanziItem = BuiltInRegistries.ITEM.get(hanziId);
+				Item hanziItem = BuiltInRegistries.ITEM.getValue(hanziId);
 				if (hanziItem == Items.AIR) {
-					LOGGER.warn("[hanzi_gongyi] 未找到汉字物品 {}（汉字 {}），配方跳过",
+					LOGGER.warn("[hanzigongyi] 未找到汉字物品 {}（汉字 {}），配方跳过",
 							hanziId, new String(Character.toChars(cp)));
 					allResolved = false;
 					break;
@@ -96,33 +97,46 @@ public final class ModRecipes {
 				continue;
 			}
 
-			ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+			Identifier recipeLocation = Identifier.fromNamespaceAndPath(
 					HanziGongyiMod.MOD_ID,
 					"craft_" + vanillaId.replace(':', '_').replace('/', '_')
 			);
 
-			ShapelessRecipe recipe = new ShapelessRecipe(
-					"hanzi_gongyi:" + vanillaId,
+			// CommonInfo 只接收 boolean 类型的 showNotification，通常设为 true
+			Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(true);
+
+			// group 字符串现在作为 CraftingBookInfo 的第二个参数
+			// 第一个参数是 CraftingBookCategory
+			CraftingRecipe.CraftingBookInfo bookInfo = new CraftingRecipe.CraftingBookInfo(
 					CraftingBookCategory.MISC,
-					resultStack,
-					ingredients
+					"hanzigongyi:" + vanillaId // group 在这里传入
 			);
 
-			recipes.add(new RecipeHolder<>(recipeId, recipe));
+			ItemStackTemplate resultTemplate = ItemStackTemplate.fromNonEmptyStack(resultStack);
+
+			ShapelessRecipe recipe = new ShapelessRecipe(
+					commonInfo,       // 1. Recipe.CommonInfo
+					bookInfo,         // 2. CraftingRecipe.CraftingBookInfo
+					resultTemplate,   // 3. ItemStackTemplate 结果
+					ingredients       // 4. 原料列表 (保持不变)
+			);
+
+			// 将其转换为 ResourceKey<Recipe<?>>
+			ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeLocation);
+
+			// 使用 recipeKey 构建 RecipeHolder
+			recipes.add(new RecipeHolder<>(recipeKey, recipe));
 		}
 
 		return recipes;
 	}
-
 	// ===== IDS 合成配方：IDS 组件汉字物品 → 原汉字物品 / 单字名原版物品 =====
 	private static List<RecipeHolder<?>> generateIdsCraftingRecipes() {
 		List<RecipeHolder<?>> recipes = new ArrayList<>();
 
-		// 直接使用去重升序的 HANZI_CODEPOINTS 作为原（目标）汉字物品来源
 		for (int targetCp : ModMappings.getHanziCodepoints()) {
 			String hanziKey = new String(Character.toChars(targetCp));
 
-			// IDS_DATABASE 中不存在该单字条目则跳过（多码点 key 不会被命中，等价于过滤掉）
 			if (!ModMappings.IDS_DATABASE.has(hanziKey)) {
 				continue;
 			}
@@ -131,31 +145,26 @@ public final class ModRecipes {
 			try {
 				componentString = ModMappings.IDS_DATABASE.get(hanziKey).getAsString();
 			} catch (Exception e) {
-				continue;   // 值不是字符串，直接跳过
+				continue;
 			}
 			if (componentString == null || componentString.isEmpty()) {
-				continue;   // 原 IDS 全为 IDC / ASCII，清理后为空
+				continue;
 			}
 
-			// 注意：不做 distinct，否则 "火火火" → "焱" 会退化
-			int[] componentCps = componentString.codePoints()
-					.toArray();
+			int[] componentCps = componentString.codePoints().toArray();
 
-			// 过滤长度为 1 的 IDS（以及超出合成格的）
 			if (componentCps.length <= 1 || componentCps.length > 9) {
 				continue;
 			}
 
-			// 组件 → 汉字物品 Ingredient（基座，后面按分支复用）
 			NonNullList<Ingredient> baseIngredients = NonNullList.create();
 			boolean allResolved = true;
 			for (int cp : componentCps) {
-				ResourceLocation componentId = ResourceLocation.fromNamespaceAndPath(
+				Identifier componentId = Identifier.fromNamespaceAndPath(
 						HanziGongyiMod.MOD_ID, Integer.toHexString(cp)
 				);
-				Item componentItem = BuiltInRegistries.ITEM.get(componentId);
+				Item componentItem = BuiltInRegistries.ITEM.getValue(componentId);
 				if (componentItem == Items.AIR) {
-					// 任一组件缺失即整体跳过，避免产出不可完成的配方
 					allResolved = false;
 					break;
 				}
@@ -165,7 +174,6 @@ public final class ModRecipes {
 				continue;
 			}
 
-			// 收集"中文名称恰为该单字"的原版物品 id（如 "剑" → minecraft:iron_sword 等）
 			List<String> singleCharVanillaIds = new ArrayList<>();
 			for (Map.Entry<String, String> entry : ModMappings.VANILLA_TO_HANZI.entrySet()) {
 				String hanziName = entry.getValue();
@@ -178,14 +186,12 @@ public final class ModRecipes {
 
 			if (!singleCharVanillaIds.isEmpty()) {
 				// === 分支 A：中文名为该单字的原版物品 ===
-				// 跳过"用 IDS 合成该汉字物品"的配方，改为"用该字的 IDS 合成该原版物品"
-
 				for (String vanillaId : singleCharVanillaIds) {
-					ResourceLocation outputId = ResourceLocation.tryParse(vanillaId);
+					Identifier outputId = Identifier.tryParse(vanillaId);
 					if (outputId == null) {
 						continue;
 					}
-					Item outputItem = BuiltInRegistries.ITEM.get(outputId);
+					Item outputItem = BuiltInRegistries.ITEM.getValue(outputId);
 					if (outputItem == Items.AIR) {
 						continue;
 					}
@@ -194,52 +200,68 @@ public final class ModRecipes {
 						continue;
 					}
 
-					// 每个配方需要独立的 ingredients 列表（ShapelessRecipe 会持有它）
 					NonNullList<Ingredient> ingredients = NonNullList.create();
 					ingredients.addAll(baseIngredients);
 
-					ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+					Identifier recipeLocation = Identifier.fromNamespaceAndPath(
 							HanziGongyiMod.MOD_ID,
 							"ids_craft_vanilla_" + vanillaId.replace(':', '_').replace('/', '_')
 					);
 
-					ShapelessRecipe recipe = new ShapelessRecipe(
-							"hanzi_gongyi_ids_vanilla",
+					Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(true);
+					CraftingRecipe.CraftingBookInfo bookInfo = new CraftingRecipe.CraftingBookInfo(
 							CraftingBookCategory.MISC,
-							resultStack,
+							"hanzi_gongyi_ids_vanilla"
+					);
+					ItemStackTemplate resultTemplate = ItemStackTemplate.fromNonEmptyStack(resultStack);
+
+					ShapelessRecipe recipe = new ShapelessRecipe(
+							commonInfo,
+							bookInfo,
+							resultTemplate,
 							ingredients
 					);
 
-					recipes.add(new RecipeHolder<>(recipeId, recipe));
+					ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeLocation);
+
+					recipes.add(new RecipeHolder<>(recipeKey, recipe));
 				}
 			} else {
 				// === 分支 B：默认行为，用 IDS 合成汉字物品 ===
-
-				ResourceLocation resultHanziId = ResourceLocation.fromNamespaceAndPath(
+				Identifier resultHanziId = Identifier.fromNamespaceAndPath(
 						HanziGongyiMod.MOD_ID, Integer.toHexString(targetCp)
 				);
-				Item resultItem = BuiltInRegistries.ITEM.get(resultHanziId);
+				Item resultItem = BuiltInRegistries.ITEM.getValue(resultHanziId);
 				if (resultItem == Items.AIR) {
-					continue;   // 目标汉字未注册为物品（理论上不会，ModItems 按同一集合注册）
+					continue;
 				}
 				ItemStack resultStack = new ItemStack(resultItem);
 				if (resultStack.isEmpty()) {
 					continue;
 				}
 
-				ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+				Identifier recipeLocation = Identifier.fromNamespaceAndPath(
 						HanziGongyiMod.MOD_ID,
 						"ids_craft_" + Integer.toHexString(targetCp)
 				);
 
-				ShapelessRecipe recipe = new ShapelessRecipe(
-						"hanzi_gongyi_ids",
+				Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(true);
+				CraftingRecipe.CraftingBookInfo bookInfo = new CraftingRecipe.CraftingBookInfo(
 						CraftingBookCategory.MISC,
-						resultStack,
+						"hanzi_gongyi_ids"
+				);
+				ItemStackTemplate resultTemplate = ItemStackTemplate.fromNonEmptyStack(resultStack);
+
+				ShapelessRecipe recipe = new ShapelessRecipe(
+						commonInfo,
+						bookInfo,
+						resultTemplate,
 						baseIngredients
 				);
 
-				recipes.add(new RecipeHolder<>(recipeId, recipe));
+				ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeLocation);
+
+				recipes.add(new RecipeHolder<>(recipeKey, recipe));
 			}
 		}
 
@@ -263,18 +285,17 @@ public final class ModRecipes {
 			String vanillaId = entry.getKey();
 			String hanziString = entry.getValue();
 
-			int[] codePoints = hanziString.codePoints()
-					.toArray();
+			int[] codePoints = hanziString.codePoints().toArray();
 			if (codePoints.length == 0) {
 				continue;
 			}
 
-			ResourceLocation inputId = ResourceLocation.tryParse(vanillaId);
+			Identifier inputId = Identifier.tryParse(vanillaId);
 			if (inputId == null) {
 				continue;
 			}
 
-			Item inputItem = BuiltInRegistries.ITEM.get(inputId);
+			Item inputItem = BuiltInRegistries.ITEM.getValue(inputId);
 			if (inputItem == Items.AIR) {
 				continue;
 			}
@@ -282,32 +303,41 @@ public final class ModRecipes {
 			CompoundTag tag = new CompoundTag();
 			tag.putString("hanzi_source", vanillaId);
 			ItemStack bookStack = createDisassemblyBook(tag);
+			if (bookStack.isEmpty()) {
+				continue;
+			}
 
 			NonNullList<Ingredient> ingredients = NonNullList.create();
 			ingredients.add(Ingredient.of(inputItem));
 
-			ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+			Identifier recipeLocation = Identifier.fromNamespaceAndPath(
 					HanziGongyiMod.MOD_ID,
 					"disassemble_" + vanillaId.replace(':', '_').replace('/', '_')
 			);
 
-			ShapelessRecipe recipe = new ShapelessRecipe(
-					"hanzi_gongyi_disassemble",
+			Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(true);
+			CraftingRecipe.CraftingBookInfo bookInfo = new CraftingRecipe.CraftingBookInfo(
 					CraftingBookCategory.MISC,
-					bookStack,
+					"hanzi_gongyi_disassemble"
+			);
+			ItemStackTemplate resultTemplate = ItemStackTemplate.fromNonEmptyStack(bookStack);
+
+			ShapelessRecipe recipe = new ShapelessRecipe(
+					commonInfo,
+					bookInfo,
+					resultTemplate,
 					ingredients
 			);
 
-			recipes.add(new RecipeHolder<>(recipeId, recipe));
+			ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeLocation);
+
+			recipes.add(new RecipeHolder<>(recipeKey, recipe));
 		}
 
-
-		// 遍历所有已注册的汉字物品（ModMappings 中已去重、升序）
+		// 遍历所有已注册的汉字物品
 		for (int cp : ModMappings.getHanziCodepoints()) {
 			String hex = Integer.toHexString(cp);
 
-			// 过滤 IDS 长度为 1（或缺失）的汉字：
-			// 这类独体字没有可拆解的部件，合成侧也已跳过（无法反向合成），拆解配方无意义
 			String hanziKey = new String(Character.toChars(cp));
 			if (!ModMappings.IDS_DATABASE.has(hanziKey)) {
 				continue;
@@ -316,50 +346,58 @@ public final class ModRecipes {
 			try {
 				componentString = ModMappings.IDS_DATABASE.get(hanziKey).getAsString();
 			} catch (Exception e) {
-				continue;   // 值不是字符串，直接跳过
+				continue;
 			}
 			if (componentString == null || componentString.isEmpty()) {
-				continue;   // 原 IDS 全为 IDC / ASCII，清理后为空
+				continue;
 			}
-			int componentCount = (int) componentString.codePoints()
-					.count();
+			int componentCount = (int) componentString.codePoints().count();
 			if (componentCount <= 1) {
-				continue;   // IDS 长度为 1，拆解无意义
-			}
-
-			ResourceLocation hanziId = ResourceLocation.fromNamespaceAndPath(
-					HanziGongyiMod.MOD_ID, hex
-			);
-
-			Item hanziItem = BuiltInRegistries.ITEM.get(hanziId);
-			if (hanziItem == Items.AIR) {
-				LOGGER.warn("[hanzi_gongyi] 拆解配方跳过：汉字物品 {} 未注册", hanziId);
 				continue;
 			}
 
-			// 输出：知识之书，用自定义数据标记"来源汉字"
-			// hanzi_codepoint：与汉字物品 ID 一致的十六进制码点，便于程序反查
+			Identifier hanziId = Identifier.fromNamespaceAndPath(
+					HanziGongyiMod.MOD_ID, hex
+			);
+
+			Item hanziItem = BuiltInRegistries.ITEM.getValue(hanziId);
+			if (hanziItem == Items.AIR) {
+				LOGGER.warn("[hanzigongyi] 拆解配方跳过：汉字物品 {} 未注册", hanziId);
+				continue;
+			}
+
 			CompoundTag tag = new CompoundTag();
 			tag.putString("hanzi_codepoint", hex);
 			ItemStack bookStack = createDisassemblyBook(tag);
+			if (bookStack.isEmpty()) {
+				continue;
+			}
 
-			// 输入：对应的汉字物品
 			NonNullList<Ingredient> ingredients = NonNullList.create();
 			ingredients.add(Ingredient.of(hanziItem));
 
-			ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(
+			Identifier recipeLocation = Identifier.fromNamespaceAndPath(
 					HanziGongyiMod.MOD_ID,
 					"disassemble_hanzi_" + hex
 			);
 
-			ShapelessRecipe recipe = new ShapelessRecipe(
-					"hanzi_gongyi_disassemble",
+			Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(true);
+			CraftingRecipe.CraftingBookInfo bookInfo = new CraftingRecipe.CraftingBookInfo(
 					CraftingBookCategory.MISC,
-					bookStack,
+					"hanzi_gongyi_disassemble"
+			);
+			ItemStackTemplate resultTemplate = ItemStackTemplate.fromNonEmptyStack(bookStack);
+
+			ShapelessRecipe recipe = new ShapelessRecipe(
+					commonInfo,
+					bookInfo,
+					resultTemplate,
 					ingredients
 			);
 
-			recipes.add(new RecipeHolder<>(recipeId, recipe));
+			ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, recipeLocation);
+
+			recipes.add(new RecipeHolder<>(recipeKey, recipe));
 		}
 
 		return recipes;
