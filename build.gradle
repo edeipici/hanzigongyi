@@ -18,7 +18,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"threekingdom" {
+		"hanzigongyi" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

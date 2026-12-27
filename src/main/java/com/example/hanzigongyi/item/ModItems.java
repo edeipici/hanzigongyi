@@ -43,7 +43,7 @@ public class ModItems {
 				FabricItemGroup.builder()
 						.title(Component.translatable("itemGroup.hanzigongyi.hanzi"))
 						.icon(() -> new ItemStack(
-								HANZI_ITEMS.isEmpty() ? Items.AIR : HANZI_ITEMS.get(0)
+								HANZI_ITEMS.isEmpty() ? Items.AIR : HANZI_ITEMS.getFirst()
 						))
 						.displayItems((params, output) ->
 								HANZI_ITEMS.forEach(output::accept))
