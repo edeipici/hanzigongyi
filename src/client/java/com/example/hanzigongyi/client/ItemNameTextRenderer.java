@@ -22,9 +22,6 @@ import org.joml.Matrix3x2fStack;
 public final class ItemNameTextRenderer {
     /** 原版物品槽位边长（GUI 逻辑像素）。 */
     public static final int SLOT_SIZE = 16;
-    /** 低于这个缩放比例文字已不可读，改为截断加省略号。 */
-    public static final float MIN_SCALE = 0.35F;
-    private static final String ELLIPSIS = "\u2026"; // …
     private static final int WHITE = 0xFFFFFF;
 
     private ItemNameTextRenderer() {
@@ -44,8 +41,7 @@ public final class ItemNameTextRenderer {
             return; // 名称为空时什么都不画（宁可留空槽位，也不显示注册 ID）
         }
 
-        String display = truncateToFit(font, name);
-        float textWidth = Math.max(1.0F, font.width(display));
+        float textWidth = Math.max(1.0F, font.width(name));
         // 水平、垂直都缩放到能装进槽位；不放大（scale 上限 1），保证字面清晰
         float scale = Math.min(1.0F,
                 Math.min(SLOT_SIZE / textWidth, SLOT_SIZE / (float) font.lineHeight));
@@ -61,7 +57,7 @@ public final class ItemNameTextRenderer {
                     y + (SLOT_SIZE - font.lineHeight * scale) * 0.5F);
             pose.scale(scale, scale);
             // 最后一个参数 = 阴影（与原版 GUI 文字一致的观感）
-            gui.text(font, display, 0, 0, color, true);
+            gui.text(font, name, 0, 0, color, true);
             pose.popMatrix();
         } finally {
             gui.disableScissor();
@@ -86,33 +82,6 @@ public final class ItemNameTextRenderer {
             }
         }
         return fallback.getString();
-    }
-
-    /**
-     * 若整段名字在 MIN_SCALE 下仍放不下槽位，则按码点逐个截断并加“…”。
-     * 极端情况下（单个字符都放不下）退化为只保留第一个码点，之后由调用方继续缩小缩放。
-     */
-    private static String truncateToFit(Font font, String name) {
-        float maxReadableWidth = SLOT_SIZE / MIN_SCALE;
-        if (font.width(name) <= maxReadableWidth) {
-            return name;
-        }
-        StringBuilder kept = new StringBuilder();
-        int i = 0;
-        int n = name.length();
-        while (i < n) {
-            int codePoint = name.codePointAt(i);
-            String trial = kept + new String(Character.toChars(codePoint)) + ELLIPSIS;
-            if (font.width(trial) > maxReadableWidth) {
-                break;
-            }
-            kept.appendCodePoint(codePoint);
-            i += Character.charCount(codePoint);
-        }
-        if (kept.isEmpty()) {
-            return name.substring(0, Character.charCount(name.codePointAt(0)));
-        }
-        return kept + ELLIPSIS;
     }
 
     /** 名字组件自带颜色（自定义命名、地图色等）时跟随它，否则用白色（暗色槽位背景上可读）。 */

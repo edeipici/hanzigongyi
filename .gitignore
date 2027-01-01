@@ -1,3 +1,5 @@
+*.ttf
+
 # gradle
 
 .gradle/

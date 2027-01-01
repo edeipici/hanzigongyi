@@ -11,6 +11,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +30,7 @@ public class RecipeManagerMixin {
     // 1.21.2+ 唯一的配方存储字段，替代原有的 byType / byName
     @Shadow
     private RecipeMap recipes;
+    @Final
     @Shadow
     private HolderLookup.Provider registries;  // 新增：Shadow RecipeManager 的私有字段
 

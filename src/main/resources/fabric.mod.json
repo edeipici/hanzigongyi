@@ -8,8 +8,8 @@
     "edeipici"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/datapack/chinese-characters",
-    "issues": "https://space.bilibili.com/3493295143520788"
+    "homepage": "https://modrinth.com/datapack/chinese-character-craft",
+    "issues": "https://github.com/edeipici/hanzigongyi/issues"
   },
   "license": "MIT",
   "icon": "assets/hanzigongyi/icon.png",

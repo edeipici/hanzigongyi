@@ -3,6 +3,7 @@ package com.example.hanzigongyi;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +37,7 @@ public final class ModRecipes {
 	public static List<RecipeHolder<?>> generateAll(HolderLookup.Provider registryLookup) {
 		// 手动绑定数据组件，避免 "Components not bound yet"
 		BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registryLookup)
-				.forEach(pending -> pending.apply());
+				.forEach(DataComponentInitializers.PendingComponents::apply);
 
 		List<RecipeHolder<?>> result = new ArrayList<>();
 		result.addAll(generateCraftingRecipes());
@@ -153,7 +154,7 @@ public final class ModRecipes {
 
 			int[] componentCps = componentString.codePoints().toArray();
 
-			if (componentCps.length <= 1 || componentCps.length > 9) {
+			if (componentCps.length == 0 || componentCps.length > 9) {
 				continue;
 			}
 

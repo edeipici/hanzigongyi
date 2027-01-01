@@ -21,7 +21,7 @@ public abstract class GuiGraphicsExtractorMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void itemNameGlyphs$renderTextInsteadOfModel(
+    private void renderTextInsteadOfModel(
             LivingEntity owner, Level level, ItemStack itemStack,
             int x, int y, int seed, CallbackInfo ci
     ) {
