@@ -1,5 +1,6 @@
 package com.example.hanzigongyi.client;
 
+import com.example.hanzigongyi.HanziGongyiMod;
 import com.example.hanzigongyi.item.HexUnicodeItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -24,7 +25,16 @@ public final class ItemNameTextRenderer {
     public static final int SLOT_SIZE = 16;
     private static final int WHITE = 0xFFFFFF;
 
-    private ItemNameTextRenderer() {
+    /**
+     * 判断 ItemStack 是否属于本模组。
+     * 空栈或注册 ID 命名空间不为 {@link HanziGongyiMod#MOD_ID} 时返回 false。
+     */
+    public static boolean isModItem(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return HanziGongyiMod.MOD_ID.equals(id.getNamespace());
     }
 
     /**
